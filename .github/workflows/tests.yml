@@ -9,9 +9,15 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels the run it replaces. Runs on main always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  ci:
+  lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout code
@@ -19,20 +25,51 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+      - name: Set up app
+        uses: ./.github/actions/setup-app
+
+      - name: Pint
+        run: composer lint:check
+
+      - name: Frontend lint and format
+        run: npm run check
+
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          php-version: '8.4'
-          tools: composer:v2
-          coverage: none
+          persist-credentials: false
 
-      - name: Setup Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - name: Set up app
+        uses: ./.github/actions/setup-app
+
+      - name: PHPStan
+        run: composer types:check
+
+      # Still check the frontend types when PHPStan has failed
+      - name: vue-tsc
+        if: ${{ !cancelled() }}
+        run: npm run types:check
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: '22'
+          persist-credentials: false
 
-      - name: Setup Application
-        run: composer setup
+      - name: Set up app
+        uses: ./.github/actions/setup-app
 
-      - name: Run CI Checks
-        run: composer ci:check
+      - name: Build assets
+        run: npm run build
+
+      - name: Pest
+        run: php artisan test --compact
