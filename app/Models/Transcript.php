@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property string $uuid
+ */
 #[Fillable(['recording_id', 's3_key', 'version', 'turns', 'text', 'redacted'])]
 class Transcript extends Model
 {
@@ -40,11 +43,17 @@ class Transcript extends Model
         return ['turns' => 'array', 'redacted' => 'boolean'];
     }
 
+    /**
+     * @return BelongsTo<Recording, $this>
+     */
     public function recording(): BelongsTo
     {
         return $this->belongsTo(Recording::class);
     }
 
+    /**
+     * @return HasMany<Summary, $this>
+     */
     public function summaries(): HasMany
     {
         return $this->hasMany(Summary::class);

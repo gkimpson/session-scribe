@@ -83,6 +83,6 @@ class AwsTranscribeProvider implements TranscriptionProvider
 
         $bucket = config('filesystems.disks.s3.bucket');
 
-        return ltrim(Str::after(parse_url($uri, PHP_URL_PATH), "/{$bucket}/"), '/');
+        return ltrim(Str::after((string) parse_url($uri, PHP_URL_PATH), "/{$bucket}/"), '/');
     }
 }

@@ -120,7 +120,9 @@ class BedrockSummaryGenerator implements SummaryGenerator
             $input = $this->decodeText(collect($content)->pluck('text')->filter()->implode("\n"));
         }
 
-        $sections = collect($input['sections'] ?? [])
+        $rawSections = $input['sections'] ?? [];
+
+        $sections = collect(is_array($rawSections) ? $rawSections : [])
             ->filter(fn ($section) => is_array($section) && filled($section['heading'] ?? null) && filled($section['body'] ?? null))
             ->map(fn (array $section) => [
                 'heading' => (string) $section['heading'],
@@ -133,7 +135,7 @@ class BedrockSummaryGenerator implements SummaryGenerator
             throw new RuntimeException('The model did not return a usable summary.');
         }
 
-        return $sections;
+        return array_values($sections);
     }
 
     /**
