@@ -60,7 +60,9 @@ class ReconcileRecordings extends Command
     }
 
     /**
-     * @param  Collection<int, Model>  $items
+     * @template TModel of Model
+     *
+     * @param  Collection<int, TModel>  $items
      */
     private function report(string $label, $items, bool $dryRun, callable $action): void
     {

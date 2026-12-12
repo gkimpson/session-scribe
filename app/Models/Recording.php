@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property 'webm'|'m4a'|'ogg' $extension
+ */
 #[Fillable([
     'id',
     'user_id',
@@ -39,6 +42,9 @@ class Recording extends Model
         ];
     }
 
+    /**
+     * @return HasMany<Transcript, $this>
+     */
     public function transcripts(): HasMany
     {
         return $this->hasMany(Transcript::class);

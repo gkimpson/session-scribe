@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property string $uuid
+ */
 #[Fillable([
     'transcript_id',
     'level',
@@ -53,6 +56,9 @@ class Summary extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Transcript, $this>
+     */
     public function transcript(): BelongsTo
     {
         return $this->belongsTo(Transcript::class);
